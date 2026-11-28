@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Кредитні висновки'">Кредитні висновки</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Кредитні висновки</a>
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/user}">Аналітик</a></li>
+            <li class="nav-item" th:if="${currentRoles.contains('ROLE_MANAGER')}"><a class="nav-link" th:href="@{/manager}">Керівник</a></li>
+            <li class="nav-item" th:if="${currentRoles.contains('ROLE_ADMIN')}"><a class="nav-link" th:href="@{/admin}">Адміністратор</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2" th:if="${loggedIn}">
+            <span class="navbar-text text-white">
+                <strong th:text="${currentUsername}">user</strong>
+                <span th:each="r : ${currentRoles}" class="badge bg-light text-primary ms-1" th:text="${r}">ROLE_USER</span>
+            </span>
+            <!-- th:action автоматично додає приховане поле з CSRF-токеном -->
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">Вийти</button>
+            </form>
+        </div>
+        <div class="d-flex gap-2" th:unless="${loggedIn}">
+            <a class="btn btn-sm btn-light" th:href="@{/login}">Увійти</a>
+            <a class="btn btn-sm btn-outline-light" th:href="@{/registration}">Реєстрація</a>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="flash">
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+</div>
+</body>
+</html>

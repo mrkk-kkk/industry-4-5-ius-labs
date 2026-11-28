@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Головна')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container">
+    <div th:if="${param.logout}" class="alert alert-info">Ви вийшли із системи.</div>
+
+    <h1 class="h3 mb-3">Інформаційна система формування проєктів кредитних висновків</h1>
+    <p>Система розраховує фінансові показники позичальника — юридичної особи, визначає клас ризику та формує проєкт
+        кредитного висновку. Доступ до розділів залежить від ролі користувача.</p>
+
+    <table class="table table-bordered w-auto">
+        <thead class="table-light"><tr><th>Розділ</th><th>Адреса</th><th>Хто має доступ</th></tr></thead>
+        <tbody>
+        <tr><td>Головна</td><td>/</td><td>усі</td></tr>
+        <tr><td>Вхід, реєстрація</td><td>/login, /registration</td><td>лише неавторизовані</td></tr>
+        <tr><td>Висновки (аналітик)</td><td>/user</td><td>ROLE_USER, ROLE_MANAGER, ROLE_ADMIN</td></tr>
+        <tr><td>Рішення керівника</td><td>/manager</td><td>ROLE_MANAGER</td></tr>
+        <tr><td>Адміністрування</td><td>/admin</td><td>ROLE_ADMIN</td></tr>
+        </tbody>
+    </table>
+
+    <div th:unless="${loggedIn}">
+        <a class="btn btn-primary" th:href="@{/login}">Увійти</a>
+        <a class="btn btn-outline-primary" th:href="@{/registration}">Зареєструватися</a>
+    </div>
+    <div th:if="${loggedIn}" class="alert alert-secondary">
+        Ви увійшли як <strong th:text="${currentUsername}">user</strong>.
+        Ролі: <span th:each="r, st : ${currentRoles}"
+                    th:text="${roleLabels.get(r)} + (${st.last} ? '' : ', ')">Аналітик</span>.
+        <br>Пройдені фактори автентифікації:
+        <span th:each="f : ${currentFactors}" class="badge bg-secondary me-1" th:text="${f}">FACTOR_PASSWORD</span>
+    </div>
+</main>
+</body>
+</html>

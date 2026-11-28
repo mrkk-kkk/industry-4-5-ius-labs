@@ -1,0 +1,1163 @@
+{
+	"info": {
+		"name": "Credit Conclusion Service API (Lab 3)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Borrowers",
+			"item": [
+				{
+					"name": "GET усі позичальники",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test(\"Є демо-дані\", () => pm.expect(j.length).to.be.at.least(3));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST створити позичальника",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"edrpou\": \"{{newEdrpou}}\",\n  \"name\": \"«Індастрі Сервіс»\",\n  \"legalForm\": \"ТОВ\",\n  \"kved\": \"33.12\",\n  \"resident\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"newEdrpou\", String(Math.floor(10000000 + Math.random() * 89999999)));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set(\"borrowerId\", j.id);",
+									"pm.test(\"Є id\", () => pm.expect(j.id).to.be.a(\"number\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET позичальник за id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT оновити позичальника",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"edrpou\": \"{{newEdrpou}}\",\n  \"name\": \"«Індастрі Сервіс Груп»\",\n  \"legalForm\": \"ТОВ\",\n  \"kved\": \"33.12\",\n  \"resident\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Назву змінено\", () => pm.expect(pm.response.json().name).to.eql(\"«Індастрі Сервіс Груп»\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET пошук ?q=",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers?q=Логістик",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "Логістик"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test(\"Знайдено демо-позичальника\", () => pm.expect(j.length).to.be.above(0));",
+									"pm.collectionVariables.set(\"logisticId\", j[0].id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2. Statements",
+			"item": [
+				{
+					"name": "POST звітність за рік N-2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{borrowerId}},\n  \"periodEnd\": \"{{prevYear2}}-12-31\",\n  \"periodType\": \"ANNUAL\",\n  \"revenue\": 36000000,\n  \"ebitda\": 5200000,\n  \"netProfit\": 2100000,\n  \"totalAssets\": 32000000,\n  \"currentAssets\": 13500000,\n  \"currentLiabilities\": 8800000,\n  \"totalDebt\": 10500000,\n  \"equity\": 14000000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const y = new Date().getFullYear();",
+									"pm.collectionVariables.set(\"prevYear\", y - 1);",
+									"pm.collectionVariables.set(\"prevYear2\", y - 2);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set(\"statementId2\", j.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST звітність за рік N-1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{borrowerId}},\n  \"periodEnd\": \"{{prevYear}}-12-31\",\n  \"periodType\": \"ANNUAL\",\n  \"revenue\": 40000000,\n  \"ebitda\": 6000000,\n  \"netProfit\": 2500000,\n  \"totalAssets\": 35000000,\n  \"currentAssets\": 15000000,\n  \"currentLiabilities\": 9000000,\n  \"totalDebt\": 10000000,\n  \"equity\": 16000000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set(\"statementId\", j.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET звітність позичальника",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}/statements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}",
+								"statements"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Дві звітності\", () => pm.expect(pm.response.json().length).to.eql(2));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET уся звітність",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET звітність за id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements/{{statementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements",
+								"{{statementId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT оновити звітність N-2",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements/{{statementId2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements",
+								"{{statementId2}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{borrowerId}},\n  \"periodEnd\": \"{{prevYear2}}-12-31\",\n  \"periodType\": \"ANNUAL\",\n  \"revenue\": 35000000,\n  \"ebitda\": 5200000,\n  \"netProfit\": 2100000,\n  \"totalAssets\": 32000000,\n  \"currentAssets\": 13500000,\n  \"currentLiabilities\": 8800000,\n  \"totalDebt\": 10500000,\n  \"equity\": 14000000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Виручку змінено\", () => pm.expect(pm.response.json().revenue).to.eql(35000000));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. Conclusions",
+			"item": [
+				{
+					"name": "POST сформувати висновок (новий позичальник)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{borrowerId}},\n  \"analystName\": \"Тарабан М. А.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set(\"conclusionId\", j.id);",
+									"pm.test(\"Статус DRAFT\", () => pm.expect(j.status).to.eql(\"DRAFT\"));",
+									"pm.test(\"9 балів, клас 2\", () => { pm.expect(j.scoreTotal).to.eql(9); pm.expect(j.riskClass).to.eql(2); });",
+									"pm.test(\"Динаміка виручки розрахована\", () => pm.expect(j.indicators.revenueGrowth).to.be.closeTo(0.1429, 0.0001));",
+									"pm.test(\"Текст сформовано\", () => pm.expect(j.text.length).to.be.above(100));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST сформувати висновок (без річної звітності)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{logisticId}},\n  \"analystName\": \"Тарабан М. А.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set(\"logisticConclusionId\", j.id);",
+									"pm.test(\"Ознака відсутності звітності\", () => pm.expect(j.missingAnnualStatement).to.be.true);",
+									"pm.test(\"Клас погіршено до 4\", () => pm.expect(j.riskClass).to.eql(4));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET усі висновки",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET висновок за id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{conclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{conclusionId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET висновки позичальника",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}/conclusions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}",
+								"conclusions"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET фільтр ?status=DRAFT",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions?status=DRAFT",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "DRAFT"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT аналітик редагує текст",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{logisticConclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{logisticConclusionId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Текст висновку перевірено та доповнено аналітиком. Рекомендовано запросити річну звітність перед розглядом заявки.\",\n  \"status\": \"UNDER_REVIEW\",\n  \"analystName\": \"Тарабан М. А.\",\n  \"analystComment\": \"Потрібна річна звітність\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"UNDER_REVIEW\", () => pm.expect(pm.response.json().status).to.eql(\"UNDER_REVIEW\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT затвердити висновок",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{logisticConclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{logisticConclusionId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Текст висновку перевірено та доповнено аналітиком. Рекомендовано запросити річну звітність перед розглядом заявки.\",\n  \"status\": \"APPROVED\",\n  \"analystName\": \"Тарабан М. А.\",\n  \"analystComment\": \"Затверджено\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"APPROVED\", () => pm.expect(pm.response.json().status).to.eql(\"APPROVED\"));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4. Errors and rules",
+			"item": [
+				{
+					"name": "PUT затверджений висновок (409)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{logisticConclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{logisticConclusionId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Спроба змінити\",\n  \"status\": \"DRAFT\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE затверджений висновок (409)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{logisticConclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{logisticConclusionId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE позичальник із затвердженим висновком (409)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{logisticId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{logisticId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE звітність, на яку посилається висновок (409)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements/{{statementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements",
+								"{{statementId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST річна звітність не на 31.12 (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"borrowerId\": {{borrowerId}},\n  \"periodEnd\": \"{{prevYear}}-06-30\",\n  \"periodType\": \"ANNUAL\",\n  \"revenue\": 1,\n  \"ebitda\": 1,\n  \"netProfit\": 1,\n  \"totalAssets\": 1,\n  \"currentAssets\": 1,\n  \"currentLiabilities\": 1,\n  \"totalDebt\": 1,\n  \"equity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST невалідний ЄДРПОУ (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"edrpou\": \"12AB\",\n  \"name\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+									"pm.test(\"Перелік помилок\", () => { const j = pm.response.json(); pm.expect(j.errors || (j.properties || {}).errors).to.have.property(\"edrpou\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET неіснуючий позичальник (404)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/999999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"999999"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5. Delete",
+			"item": [
+				{
+					"name": "DELETE висновок (чернетка)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conclusions/{{conclusionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conclusions",
+								"{{conclusionId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE звітність",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/statements/{{statementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"statements",
+								"{{statementId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE позичальник (разом зі звітністю)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET видалений позичальник (404)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/borrowers/{{borrowerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"borrowers",
+								"{{borrowerId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "newEdrpou",
+			"value": ""
+		},
+		{
+			"key": "prevYear",
+			"value": ""
+		},
+		{
+			"key": "prevYear2",
+			"value": ""
+		},
+		{
+			"key": "borrowerId",
+			"value": ""
+		},
+		{
+			"key": "statementId",
+			"value": ""
+		},
+		{
+			"key": "statementId2",
+			"value": ""
+		},
+		{
+			"key": "conclusionId",
+			"value": ""
+		},
+		{
+			"key": "logisticId",
+			"value": ""
+		},
+		{
+			"key": "logisticConclusionId",
+			"value": ""
+		}
+	]
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Адміністратор')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container">
+    <h1 class="h4">Панель адміністратора</h1>
+    <p class="text-muted">Доступ: лише ROLE_ADMIN.</p>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <h2 class="h5 mt-4">Користувачі та ролі</h2>
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>ID</th><th>Логін</th><th>Зареєстровано</th><th>Ролі</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id()}">1</td>
+            <td th:text="${u.username()}">admin</td>
+            <td th:text="${#temporals.format(u.createdAt(), 'dd.MM.yyyy HH:mm')}">01.01.2026</td>
+            <td>
+                <form th:action="@{/admin/users/{id}/roles(id=${u.id()})}" method="post" class="d-flex flex-wrap align-items-center gap-3 m-0">
+                    <div class="form-check m-0" th:each="r : ${allRoles}">
+                        <input class="form-check-input" type="checkbox" name="roles" th:value="${r}"
+                               th:id="${'r-' + u.id() + '-' + r}" th:checked="${u.roles().contains(r)}">
+                        <label class="form-check-label" th:for="${'r-' + u.id() + '-' + r}" th:text="${r}">ROLE_USER</label>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary">Зберегти</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 class="h5 mt-4">Активні сесії (SessionRegistry)</h2>
+    <table class="table table-sm table-bordered align-middle w-auto">
+        <thead class="table-light">
+        <tr><th>Користувач</th><th>ID сесії</th><th>Останній запит</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${sessions}">
+            <td th:text="${s.username()}">admin</td>
+            <td><code th:text="${s.shortId()}">ABCD1234…</code></td>
+            <td th:text="${#dates.format(s.lastRequest(), 'dd.MM.yyyy HH:mm:ss')}">01.01.2026</td>
+            <td>
+                <span th:if="${s.current()}" class="badge bg-secondary">ваша сесія</span>
+                <form th:unless="${s.current()}" th:action="@{/admin/sessions/expire}" method="post" class="m-0">
+                    <input type="hidden" name="sessionId" th:value="${s.sessionId()}">
+                    <button class="btn btn-sm btn-outline-danger">Завершити</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

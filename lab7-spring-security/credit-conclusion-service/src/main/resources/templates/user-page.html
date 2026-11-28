@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Висновки')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container">
+    <h1 class="h4">Проєкти кредитних висновків</h1>
+    <p class="text-muted">Сторінка кредитного аналітика (доступ: ROLE_USER, ROLE_MANAGER, ROLE_ADMIN). Висновків: <span th:text="${conclusions.size()}">0</span>.</p>
+
+    <table class="table table-sm table-striped table-bordered">
+        <thead class="table-light">
+        <tr><th>№</th><th>Позичальник</th><th>Звітна дата</th><th>Бали</th><th>Клас ризику</th><th>Статус</th><th>Створено</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${conclusions}">
+            <td th:text="${c.id()}">1</td>
+            <td th:text="${c.borrowerName()}">ТОВ</td>
+            <td th:text="${#temporals.format(c.statementPeriodEnd(), 'dd.MM.yyyy')}">31.12.2025</td>
+            <td th:text="${c.scoreTotal()} + ' / ' + ${c.maxScore()}">10 / 20</td>
+            <td th:text="${c.riskClass()}">2</td>
+            <td th:text="${c.status()}">DRAFT</td>
+            <td th:text="${#temporals.format(c.createdAt(), 'dd.MM.yyyy HH:mm')}">01.01.2026</td>
+        </tr>
+        <tr th:if="${conclusions.isEmpty()}"><td colspan="7" class="text-center text-muted">Висновків ще немає</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
