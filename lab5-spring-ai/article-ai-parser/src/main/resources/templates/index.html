@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI-структурування бібліографічних даних</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f7fa; }
+        pre.raw { max-height: 420px; overflow: auto; background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: .5rem; font-size: .8rem; }
+        td.value { word-break: break-word; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <span class="navbar-brand fw-semibold">AI-структурування бібліографічних даних</span>
+        <span class="navbar-text text-white-50 small">Spring Boot · Spring AI · Thymeleaf</span>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <!-- Форма -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Вхідні дані (цитування статті)</div>
+                <div class="card-body">
+                    <form th:action="@{/generate-all}" method="post" id="form">
+                        <textarea class="form-control mb-3" name="message" id="message" rows="9"
+                                  placeholder="Вставте бібліографічний опис статті..."
+                                  th:text="${message}"></textarea>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <span class="spinner-border spinner-border-sm me-1 d-none" id="spinner"></span>
+                                Структурувати
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="fillExample(1)">Приклад 1</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="fillExample(2)">Приклад 2</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="fillExample(3)">Неповні дані</button>
+                        </div>
+                    </form>
+                    <p class="small text-secondary mt-3 mb-0">
+                        Модель отримує текст і повертає JSON з <span th:text="${fieldCount}">33</span> полями,
+                        який перетворюється на Java Record <code>SaveArticleToEntity</code>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Час генерації -->
+            <div class="card shadow-sm mt-4" th:if="${result != null}">
+                <div class="card-body d-flex align-items-center">
+                    <div class="display-6 me-3">&#x23F1;</div>
+                    <div>
+                        <div class="fw-semibold">Час генерації: <span th:text="${seconds}">0.00</span> с</div>
+                        <div class="small text-secondary">
+                            Модель <span th:text="${result.model()}">gpt-4o-mini</span>,
+                            запит о <span th:text="${#temporals.format(result.generatedAt(), 'dd.MM.yyyy HH:mm:ss')}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="col-lg-7">
+            <div th:if="${result == null}" class="card shadow-sm">
+                <div class="card-body text-secondary">
+                    Введіть або вставте опис статті й натисніть «Структурувати». Результат з’явиться тут.
+                </div>
+            </div>
+
+            <th:block th:if="${result != null}">
+                <div th:if="${!result.success()}" class="alert alert-danger" th:text="${result.error()}">Помилка</div>
+                <div th:if="${result.success()}" class="alert alert-success">
+                    JSON успішно отримано та перетворено на об’єкт <code>SaveArticleToEntity</code>.
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header fw-semibold">Структурований результат</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead class="table-light">
+                            <tr><th style="width: 34%">Поле</th><th>Значення</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="f : ${fields}">
+                                <td>
+                                    <div th:text="${f.label()}">Назва</div>
+                                    <code class="small text-secondary" th:text="${f.key()}">key</code>
+                                </td>
+                                <td class="value" th:text="${f.value()}">значення</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm" th:if="${result.rawResponse() != null and !#strings.isEmpty(result.rawResponse())}">
+                    <div class="card-header fw-semibold">Сира відповідь моделі (JSON)</div>
+                    <div class="card-body">
+                        <pre class="raw mb-0" th:text="${result.rawResponse()}"></pre>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-3 mt-4">
+    <div class="container small">© 2026 Тарабан М. А., КНЕУ, група ІУС-601 · Лабораторна робота № 5</div>
+</footer>
+
+<script>
+    const examples = {
+        1: 'Лозовик Ю.М. Розвиток штучного інтелекту в економіці. Журнал "Цифрова Економіка", Том 5, Випуск 2, 2025 рік, Київ, стор. 10-20. DOI: 10.1234/example.',
+        2: 'Smith J., Kowalski A., Novak P. Large language models in credit risk assessment. Journal of Banking Technology, Vol. 12, No. 4, 2026, London, pp. 115-131. DOI: 10.5555/jbt.2026.124. Indexed in Scopus.',
+        3: 'Іваненко О. Нотатки про блокчейн у публічному секторі.'
+    };
+    function fillExample(n) {
+        document.getElementById('message').value = examples[n];
+    }
+    document.getElementById('form').addEventListener('submit', function () {
+        document.getElementById('spinner').classList.remove('d-none');
+        document.getElementById('submitBtn').disabled = true;
+    });
+</script>
+</body>
+</html>

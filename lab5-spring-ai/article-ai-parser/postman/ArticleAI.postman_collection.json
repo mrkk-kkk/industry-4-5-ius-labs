@@ -1,0 +1,140 @@
+{
+	"info": {
+		"name": "Article AI Parser (Lab 5)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Приклад із завдання",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+							"const j = pm.response.json();",
+							"pm.test(\"JSON розібрано\", () => pm.expect(j.success).to.be.true);",
+							"pm.test(\"Назва\", () => pm.expect(j.article.title_of_the_article).to.eql(\"Розвиток штучного інтелекту в економіці\"));",
+							"pm.test(\"11 сторінок\", () => pm.expect(j.article.total_volume_of_printed_sheets).to.eql(\"11\"));",
+							"pm.test(\"Мова ukr\", () => pm.expect(j.article.language).to.eql(\"ukr\"));",
+							"pm.test(\"Видано в Україні\", () => pm.expect(j.article.published_in_ukraine).to.eql(\"1\"));",
+							"pm.test(\"Category A\", () => pm.expect(j.article.specialized).to.eql(\"Category A\"));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "text/plain; charset=utf-8"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "Лозовик Ю.М. Розвиток штучного інтелекту в економіці. Журнал \"Цифрова Економіка\", Том 5, Випуск 2, 2025 рік, Київ, стор. 10-20. DOI: 10.1234/example."
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/generate-all",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"generate-all"
+					]
+				}
+			}
+		},
+		{
+			"name": "Англомовна стаття за кордоном",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+							"const j = pm.response.json();",
+							"pm.test(\"17 сторінок\", () => pm.expect(j.article.total_volume_of_printed_sheets).to.eql(\"17\"));",
+							"pm.test(\"Мова eng\", () => pm.expect(j.article.language).to.eql(\"eng\"));",
+							"pm.test(\"Видано за кордоном\", () => pm.expect(j.article.published_abroad).to.eql(\"1\"));",
+							"pm.test(\"3 автори\", () => pm.expect(j.article.authors_count).to.eql(\"3\"));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "text/plain; charset=utf-8"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "Smith J., Kowalski A., Novak P. Large language models in credit risk assessment. Journal of Banking Technology, Vol. 12, No. 4, 2026, London, pp. 115-131. DOI: 10.5555/jbt.2026.124. Indexed in Scopus."
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/generate-all",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"generate-all"
+					]
+				}
+			}
+		},
+		{
+			"name": "Неповні дані (без NullPointerException)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+							"const j = pm.response.json();",
+							"pm.test(\"Немає null у полях\", () => Object.values(j.article).forEach(v => pm.expect(v).to.not.be.null));",
+							"pm.test(\"Сторінки 0\", () => pm.expect(j.article.total_volume_of_printed_sheets).to.eql(\"0\"));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "text/plain; charset=utf-8"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "Іваненко О. Нотатки про блокчейн у публічному секторі."
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/generate-all",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"generate-all"
+					]
+				}
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081"
+		}
+	]
+}
